@@ -1,0 +1,78 @@
+{
+  "name": "ai-anime-friend-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Anime Friend Desktop Application (Electron) reusing shared React UI and Node.js AI backend",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "ELECTRON_START_URL=http://localhost:5173 electron .",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux",
+    "build:mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.aianimefriend.desktop",
+    "productName": "AI Anime Friend",
+    "copyright": "Copyright © 2026 AI Anime Friend",
+    "directories": {
+      "output": "../release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "build/**/*",
+      {
+        "from": "../client/dist",
+        "to": "renderer",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "AI-Anime-Friend-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage"
+      ],
+      "category": "AudioVideo;Utility",
+      "icon": "build/icons",
+      "maintainer": "AI Anime Friend <support@aianimefriend.app>",
+      "artifactName": "AI-Anime-Friend-${version}-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.entertainment",
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "AI Anime Friend requires microphone access for real-time voice conversations."
+      },
+      "artifactName": "AI-Anime-Friend-${version}.${ext}"
+    }
+  }
+}
