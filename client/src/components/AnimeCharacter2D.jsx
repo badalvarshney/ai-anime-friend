@@ -648,13 +648,13 @@ export default function AnimeCharacter2D({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-          {/* Central breathing behind-head / shoulder halo */}
-          <div className="absolute left-1/2 top-[4%] -translate-x-1/2 w-[min(92vw,880px)] h-[min(86vh,780px)]">
+          {/* Central breathing behind-head / shoulder halo anchored to bottom stage */}
+          <div className="absolute left-1/2 bottom-[6%] -translate-x-1/2 w-[min(115vw,880px)] h-[min(86vh,780px)]">
             <div
               ref={ambientBackRef}
               className="w-full h-full rounded-full blur-3xl will-change-transform transition-opacity duration-500"
               style={{
-                background: `radial-gradient(circle at 50% 42%, rgba(${ambientPalette.primary}, 0.52) 0%, rgba(${ambientPalette.secondary}, 0.28) 44%, rgba(0, 0, 0, 0) 74%)`,
+                background: `radial-gradient(circle at 50% 48%, rgba(${ambientPalette.primary}, 0.52) 0%, rgba(${ambientPalette.secondary}, 0.28) 44%, rgba(0, 0, 0, 0) 74%)`,
               }}
             />
           </div>
@@ -692,11 +692,14 @@ export default function AnimeCharacter2D({
             : 'opacity-0 scale-[0.985] transition-none'
         }`}
       >
-        {/* Main aspect-locked 2D Anime Character Rig */}
+        {/* Main aspect-locked 2D Anime Character Rig (exact 896:1200 shrink-0 on mobile & desktop) */}
         <div
           ref={breathRef}
-          className="relative h-[86vh] sm:h-[90vh] max-h-[880px] w-auto aspect-[896/1200] max-w-[96vw] origin-bottom will-change-transform"
+          className="relative shrink-0 origin-bottom will-change-transform"
           style={{
+            height: 'min(90dvh, 880px, calc(112vw * 1200 / 896))',
+            width: 'min(112vw, calc(min(90dvh, 880px) * 896 / 1200))',
+            aspectRatio: '896 / 1200',
             transformOrigin: '50% 85%',
             filter: effectiveEmotion === 'sad' ? 'saturate(0.88) brightness(0.94)' : 'none',
           }}
@@ -710,9 +713,11 @@ export default function AnimeCharacter2D({
             style={{
               opacity: hairReady ? 0 : imgLoaded ? 1 : 0,
               WebkitMaskImage:
-                'radial-gradient(ellipse 52% 62% at 50% 58%, black 72%, transparent 99%)',
+                'linear-gradient(to bottom, transparent 0%, black 14%, black 100%), radial-gradient(ellipse 50% 62% at 50% 60%, black 66%, transparent 96%)',
+              WebkitMaskComposite: 'source-in',
               maskImage:
-                'radial-gradient(ellipse 52% 62% at 50% 58%, black 72%, transparent 99%)',
+                'linear-gradient(to bottom, transparent 0%, black 14%, black 100%), radial-gradient(ellipse 50% 62% at 50% 60%, black 66%, transparent 96%)',
+              maskComposite: 'intersect',
             }}
           />
           <canvas
@@ -724,15 +729,18 @@ export default function AnimeCharacter2D({
             style={{
               opacity: hairReady ? 1 : 0,
               WebkitMaskImage:
-                'radial-gradient(ellipse 52% 62% at 50% 58%, black 72%, transparent 99%)',
+                'linear-gradient(to bottom, transparent 0%, black 14%, black 100%), radial-gradient(ellipse 50% 62% at 50% 60%, black 66%, transparent 96%)',
+              WebkitMaskComposite: 'source-in',
               maskImage:
-                'radial-gradient(ellipse 52% 62% at 50% 58%, black 72%, transparent 99%)',
+                'linear-gradient(to bottom, transparent 0%, black 14%, black 100%), radial-gradient(ellipse 50% 62% at 50% 60%, black 66%, transparent 96%)',
+              maskComposite: 'intersect',
             }}
           />
 
         {/* Pixel-locked SVG Facial Animation Rig (blinking, eye shimmer, lip-sync, expressions) */}
         <svg
           viewBox="0 0 896 1200"
+          preserveAspectRatio="xMidYMax meet"
           className="absolute inset-0 w-full h-full pointer-events-none"
           style={{ opacity: imgLoaded || hairReady ? 1 : 0 }}
           aria-hidden="true"

@@ -686,7 +686,7 @@ export default function App() {
   }
 
   return (
-    <div className="fixed inset-0 w-full h-[100vh] max-h-[100vh] overflow-hidden select-none pure-black-bg text-zinc-100">
+    <div className="fixed inset-0 w-full h-[100vh] supports-[height:100dvh]:h-[100dvh] max-h-[100vh] supports-[height:100dvh]:max-h-[100dvh] overflow-hidden select-none pure-black-bg text-zinc-100">
       {/* Fullscreen 2D Anime Companion — Clean pure-black stage (always-on Ambient Light + zero-jank load reveal) */}
       {initialHydrated && activeCharacter && (
         <AnimeCharacter2D
@@ -734,18 +734,18 @@ export default function App() {
 
       {/* Bottom Interaction Bar: 3 Initial Options (Text | Speak | Call) -> Active Mode + Right-Side Close (X) */}
       <div
-        className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2.5 w-full max-w-3xl px-3 sm:px-6 pointer-events-none transition-opacity duration-500 ${
+        className={`fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2.5 w-full max-w-3xl px-3 sm:px-6 pointer-events-none transition-opacity duration-500 ${
           isStageLoading ? 'opacity-0' : 'opacity-100'
         }`}
       >
         {/* Default 3-Option Selector */}
         {activeMode === null && (
-          <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3 px-3 py-2 rounded-full bg-zinc-950/90 border border-white/12 shadow-2xl shadow-black/90 backdrop-blur-xl">
+          <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full bg-zinc-950/90 border border-white/12 shadow-2xl shadow-black/90 backdrop-blur-xl">
             <button
               type="button"
               onClick={() => handleOpenMode('text')}
               aria-label="Open Text mode"
-              className="flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-violet-400/60 text-zinc-100 text-sm sm:text-base font-semibold transition cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-violet-400/60 text-zinc-100 text-sm sm:text-base font-semibold transition cursor-pointer active:scale-95"
             >
               <MessageSquare className="w-4 h-4 text-violet-400 shrink-0" />
               <span>Text</span>
@@ -755,7 +755,7 @@ export default function App() {
               type="button"
               onClick={() => handleOpenMode('speak')}
               aria-label="Open Speak mode"
-              className="flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-sm sm:text-base font-semibold shadow-lg shadow-violet-600/35 transition cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-sm sm:text-base font-semibold shadow-lg shadow-violet-600/35 transition cursor-pointer active:scale-95"
             >
               <Mic className="w-4 h-4 shrink-0" />
               <span>Speak</span>
@@ -765,7 +765,7 @@ export default function App() {
               type="button"
               onClick={() => handleOpenMode('call')}
               aria-label="Open Call mode"
-              className="flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-sm sm:text-base font-semibold shadow-lg shadow-emerald-600/30 transition cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-emerald-600/90 hover:bg-emerald-500 text-white text-sm sm:text-base font-semibold shadow-lg shadow-emerald-600/30 transition cursor-pointer active:scale-95"
             >
               <Phone className="w-4 h-4 shrink-0" />
               <span>Call</span>
