@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: ai-anime-friend-api
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix server install --omit=dev
+    startCommand: npm --prefix server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_TTS_MODEL
+        value: gemini-3.8-flash-lite-tts
+      - key: GEMINI_VOICE_NAME
+        value: Aoede
+      - key: CLIENT_ORIGIN
+        value: "*"
+      - key: RELEASE_VERSION
+        value: 1.0.0
+      - key: RELEASE_WIN_URL
+        value: https://github.com/badalvarshney/ai-anime-friend/releases/download/v1.0.0/AI-Anime-Friend-Setup-1.0.0.exe
+      - key: RELEASE_LINUX_DEB_URL
+        value: https://github.com/badalvarshney/ai-anime-friend/releases/download/v1.0.0/AI-Anime-Friend-1.0.0-amd64.deb
+      - key: RELEASE_LINUX_APPIMAGE_URL
+        value: https://github.com/badalvarshney/ai-anime-friend/releases/download/v1.0.0/AI-Anime-Friend-1.0.0-x86_64.AppImage
+      - key: RELEASE_MAC_URL
+        value: https://github.com/badalvarshney/ai-anime-friend/releases/download/v1.0.0/AI-Anime-Friend-1.0.0.dmg
+      - key: GITHUB_RELEASES_URL
+        value: https://github.com/badalvarshney/ai-anime-friend/releases/tag/v1.0.0
