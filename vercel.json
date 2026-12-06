@@ -5,7 +5,7 @@
   "outputDirectory": "client/dist",
   "rewrites": [
     {
-      "source": "/((?!assets|characters|favicon\\.ico).*)",
+      "source": "/((?!assets|characters|favicon[^/]*\\.(?:ico|png)|apple-touch-icon\\.png).*)",
       "destination": "/index.html"
     }
   ]

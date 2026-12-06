@@ -12,7 +12,6 @@ import {
   RotateCcw,
   Loader2,
   AlertTriangle,
-  Download,
   X,
 } from 'lucide-react';
 import { api, getStoredAuthToken, setStoredAuthToken } from './services/api.js';
@@ -732,19 +731,6 @@ export default function App() {
           </div>
         </div>
       </div>
-
-      {/* Top-right subtle Download Software pill (Web browser only, hidden in Desktop App) */}
-      {!isDesktopApp && !isStageLoading && (
-        <button
-          type="button"
-          onClick={() => setDownloadModalOpen(true)}
-          aria-label="Download Desktop App"
-          className="fixed top-4 right-5 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-950/85 hover:bg-zinc-900 border border-white/12 hover:border-violet-400/60 text-zinc-200 hover:text-white text-xs font-semibold shadow-lg shadow-black/70 backdrop-blur-xl transition cursor-pointer active:scale-95"
-        >
-          <Download className="w-3.5 h-3.5 text-violet-400 shrink-0" />
-          <span>Download App</span>
-        </button>
-      )}
 
       {/* Bottom Interaction Bar: 3 Initial Options (Text | Speak | Call) -> Active Mode + Right-Side Close (X) */}
       <div
