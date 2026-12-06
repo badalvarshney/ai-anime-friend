@@ -1,12 +1,23 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { SERVER_ROOT } from './env.js';
+
+export const RELEASE_DIR = path.resolve(SERVER_ROOT, '../release');
+export const SAFE_INSTALLER_NAME_RE = /^AI-Anime-Friend-[A-Za-z0-9._-]+\.(exe|deb|AppImage|dmg)$/;
+const MIN_INSTALLER_BYTES = 10 * 1024 * 1024; // 10 MB guard prevents serving incomplete build stubs
+
 /**
  * Centralized release and desktop installer configuration.
- * Only validates and serves real configured release URLs (never invents fake download links).
- * When an installer URL is empty or unset, marks it unavailable so the UI shows "Coming Soon".
+ * Only validates and serves real configured release URLs or verified locally built installers.
+ * When an installer URL is empty/unset and no built file exists on disk, shows "Coming Soon".
  */
 export function isValidDownloadUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return false;
   const trimmed = rawUrl.trim();
   if (!trimmed) return false;
+  if (/^\/downloads\/AI-Anime-Friend-[A-Za-z0-9._-]+\.(exe|deb|AppImage|dmg)$/.test(trimmed)) {
+    return true;
+  }
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
@@ -15,16 +26,63 @@ export function isValidDownloadUrl(rawUrl) {
   }
 }
 
+function findLocalRelease(filename) {
+  if (!filename || !SAFE_INSTALLER_NAME_RE.test(filename)) return null;
+  const candidate = path.resolve(RELEASE_DIR, filename);
+  if (!candidate.startsWith(`${RELEASE_DIR}${path.sep}`)) return null;
+  try {
+    const stat = fs.statSync(candidate);
+    if (stat.isFile() && stat.size >= MIN_INSTALLER_BYTES) {
+      return {
+        url: `/downloads/${filename}`,
+        sizeBytes: stat.size,
+      };
+    }
+  } catch {
+    // Release file not built on disk yet
+  }
+  return null;
+}
+
 function buildInstallerEntry({ id, label, format, filename, rawUrl }) {
-  const valid = isValidDownloadUrl(rawUrl);
+  const hasExplicitEnv = typeof rawUrl === 'string' && rawUrl.trim().length > 0;
+  if (hasExplicitEnv) {
+    const valid = isValidDownloadUrl(rawUrl);
+    return {
+      id,
+      label,
+      format,
+      filename,
+      available: valid,
+      status: valid ? 'ready' : 'coming_soon',
+      url: valid ? rawUrl.trim() : null,
+      sizeBytes: null,
+    };
+  }
+
+  const localBuild = findLocalRelease(filename);
+  if (localBuild) {
+    return {
+      id,
+      label,
+      format,
+      filename,
+      available: true,
+      status: 'ready',
+      url: localBuild.url,
+      sizeBytes: localBuild.sizeBytes,
+    };
+  }
+
   return {
     id,
     label,
     format,
     filename,
-    available: valid,
-    status: valid ? 'ready' : 'coming_soon',
-    url: valid ? rawUrl.trim() : null,
+    available: false,
+    status: 'coming_soon',
+    url: null,
+    sizeBytes: null,
   };
 }
 

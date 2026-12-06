@@ -12,3 +12,4 @@ client/dist/
 !.env.example
 dist/
 build/
+release/

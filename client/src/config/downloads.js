@@ -15,6 +15,13 @@ export function isSafeExternalUrl(rawUrl) {
   }
 }
 
+export function isSafeDownloadUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (/^\/downloads\/[A-Za-z0-9._-]+$/.test(trimmed)) return true;
+  return isSafeExternalUrl(trimmed);
+}
+
 export function detectClientOS() {
   if (typeof navigator === 'undefined') return 'unknown';
   const hint = [
@@ -129,12 +136,13 @@ export function mergeReleaseManifest(serverManifest) {
       ...base.platforms[key],
       ...srvPlat,
       installers: srvPlat.installers.map((inst) => {
-        const valid = isSafeExternalUrl(inst?.url);
+        const valid = isSafeDownloadUrl(inst?.url);
         return {
           ...inst,
           available: Boolean(inst?.available && valid),
           status: valid ? 'ready' : 'coming_soon',
           url: valid ? inst.url.trim() : null,
+          sizeBytes: Number.isFinite(inst?.sizeBytes) ? inst.sizeBytes : null,
         };
       }),
     };

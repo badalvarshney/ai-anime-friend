@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "description": "AI Anime Friend Desktop Application (Electron) reusing shared React UI and Node.js AI backend",
+  "author": "AI Anime Friend Team <support@aianimefriend.app>",
+  "homepage": "https://aianimefriend.app",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",

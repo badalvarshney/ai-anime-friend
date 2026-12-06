@@ -12,11 +12,18 @@ import {
   RotateCcw,
   Loader2,
   AlertTriangle,
+  Download,
   X,
 } from 'lucide-react';
 import { api, getStoredAuthToken, setStoredAuthToken } from './services/api.js';
+import {
+  detectClientOS,
+  getDefaultReleaseManifest,
+  mergeReleaseManifest,
+} from './config/downloads.js';
 import AnimeCharacter2D from './components/AnimeCharacter2D.jsx';
 import LandingPage from './components/LandingPage.jsx';
+import DesktopDownloadModal from './components/DesktopDownloadModal.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import LeftEdgeDrawer from './components/LeftEdgeDrawer.jsx';
 import RightEdgeDrawer from './components/RightEdgeDrawer.jsx';
@@ -97,6 +104,11 @@ export default function App() {
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [downloadModalOpen, setDownloadModalOpen] = useState(false);
+  const detectedOS = useMemo(() => detectClientOS(), []);
+  const [downloadManifest, setDownloadManifest] = useState(() =>
+    getDefaultReleaseManifest()
+  );
   const [activeMode, setActiveMode] = useState(null); // null -> 3 options (text | speak | call)
   const [quickTextInput, setQuickTextInput] = useState('');
 
@@ -114,13 +126,17 @@ export default function App() {
   const loadInitialData = useCallback(async () => {
     try {
       const token = getStoredAuthToken();
-      const [meRes, settingsRes, charsRes, convsRes, memRes] = await Promise.all([
+      const [meRes, settingsRes, charsRes, convsRes, memRes, dlRes] = await Promise.all([
         token ? api.getMe().catch(() => ({ user: null })) : Promise.resolve({ user: null }),
         api.getSettings(),
         api.getCharacters(),
         api.getConversations(),
         api.getMemories(),
+        api.getDownloads().catch(() => null),
       ]);
+      if (dlRes?.platforms) {
+        setDownloadManifest(mergeReleaseManifest(dlRes));
+      }
       if (token && !meRes?.user) {
         setStoredAuthToken('');
       }
@@ -649,6 +665,7 @@ export default function App() {
           authUser={authUser}
           onOpenAuth={() => setAuthOpen(true)}
           featuredCharacter={activeCharacter}
+          manifest={downloadManifest}
         />
         <AuthModal
           isOpen={authOpen}
@@ -715,6 +732,19 @@ export default function App() {
           </div>
         </div>
       </div>
+
+      {/* Top-right subtle Download Software pill (Web browser only, hidden in Desktop App) */}
+      {!isDesktopApp && !isStageLoading && (
+        <button
+          type="button"
+          onClick={() => setDownloadModalOpen(true)}
+          aria-label="Download Desktop App"
+          className="fixed top-4 right-5 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-950/85 hover:bg-zinc-900 border border-white/12 hover:border-violet-400/60 text-zinc-200 hover:text-white text-xs font-semibold shadow-lg shadow-black/70 backdrop-blur-xl transition cursor-pointer active:scale-95"
+        >
+          <Download className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+          <span>Download App</span>
+        </button>
+      )}
 
       {/* Bottom Interaction Bar: 3 Initial Options (Text | Speak | Call) -> Active Mode + Right-Side Close (X) */}
       <div
@@ -1128,6 +1158,11 @@ export default function App() {
           handleCloseActiveMode();
           openLandingView();
         }}
+        showDownloadOption={!isDesktopApp}
+        onOpenDownload={() => {
+          setLeftOpen(false);
+          setDownloadModalOpen(true);
+        }}
       />
 
       {/* Right Edge Slide-Out Panel (Hidden by default) */}
@@ -1220,6 +1255,14 @@ export default function App() {
           setAuthUser(null);
           await loadInitialData();
         }}
+      />
+
+      {/* Desktop Software Installer Modal (accessible from /app top-right or Left Drawer) */}
+      <DesktopDownloadModal
+        isOpen={downloadModalOpen}
+        onClose={() => setDownloadModalOpen(false)}
+        manifest={downloadManifest}
+        detectedOS={detectedOS}
       />
     </div>
   );

@@ -3,7 +3,11 @@ import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { getConfig, SERVER_ROOT } from './config/env.js';
-import { getReleaseManifest } from './config/releases.js';
+import {
+  getReleaseManifest,
+  RELEASE_DIR,
+  SAFE_INSTALLER_NAME_RE,
+} from './config/releases.js';
 import { closeDatabase, initDatabase } from './db/database.js';
 import { attachAuthUser } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
@@ -66,6 +70,18 @@ export function createApp() {
     res.json(getReleaseManifest());
   });
 
+  app.get('/downloads/:filename', (req, res) => {
+    const filename = path.basename(String(req.params.filename || ''));
+    if (!SAFE_INSTALLER_NAME_RE.test(filename)) {
+      return res.status(404).json({ error: 'Installer not found' });
+    }
+    const resolved = path.resolve(RELEASE_DIR, filename);
+    if (!resolved.startsWith(`${RELEASE_DIR}${path.sep}`) || !fs.existsSync(resolved)) {
+      return res.status(404).json({ error: 'Installer not found' });
+    }
+    return res.download(resolved, filename);
+  });
+
   app.use('/api', attachAuthUser);
   app.use('/api/auth', authRoutes);
   app.use('/api', chatRoutes);
@@ -79,7 +95,11 @@ export function createApp() {
   if (fs.existsSync(clientDist)) {
     app.use(express.static(clientDist));
     app.get('*', (req, res, next) => {
-      if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+      if (
+        req.path.startsWith('/api') ||
+        req.path.startsWith('/uploads') ||
+        req.path.startsWith('/downloads')
+      ) {
         return next();
       }
       return res.sendFile(path.join(clientDist, 'index.html'));

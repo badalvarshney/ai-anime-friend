@@ -6,6 +6,7 @@ import {
   Sparkles,
   Pencil,
   Check,
+  Download,
   X,
 } from 'lucide-react';
 
@@ -36,6 +37,8 @@ export default function LeftEdgeDrawer({
   companionName,
   onOpenLanding,
   showLandingLink = false,
+  onOpenDownload,
+  showDownloadOption = false,
 }) {
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
@@ -257,15 +260,27 @@ export default function LeftEdgeDrawer({
         </section>
       </div>
 
-      {showLandingLink && onOpenLanding && (
-        <div className="px-4 py-3 border-t border-white/10">
-          <button
-            type="button"
-            onClick={onOpenLanding}
-            className="w-full py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer text-center"
-          >
-            ← Web &amp; Desktop Home
-          </button>
+      {(showLandingLink || showDownloadOption) && (
+        <div className="px-4 py-3 border-t border-white/10 space-y-2">
+          {showDownloadOption && onOpenDownload && (
+            <button
+              type="button"
+              onClick={onOpenDownload}
+              className="w-full py-2 px-3 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-400/35 text-xs font-semibold text-violet-200 hover:text-white transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <Download className="w-3.5 h-3.5 text-violet-300" />
+              <span>Download Desktop App</span>
+            </button>
+          )}
+          {showLandingLink && onOpenLanding && (
+            <button
+              type="button"
+              onClick={onOpenLanding}
+              className="w-full py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer text-center"
+            >
+              ← Web &amp; Desktop Home
+            </button>
+          )}
         </div>
       )}
     </aside>
