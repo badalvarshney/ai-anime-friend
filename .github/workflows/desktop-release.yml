@@ -24,9 +24,7 @@ jobs:
         include:
           - os: windows-latest
             script: build:win
-            artifact_glob: |
-              release/*.exe
-              release/*.blockmap
+            artifact_glob: release/*.exe
           - os: ubuntu-latest
             script: build:linux
             artifact_glob: |
@@ -34,17 +32,16 @@ jobs:
               release/*.AppImage
           - os: macos-latest
             script: build:mac
-            artifact_glob: |
-              release/*.dmg
+            artifact_glob: release/*.dmg
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install client dependencies
         run: npm --prefix client ci
@@ -59,9 +56,9 @@ jobs:
         run: npm --prefix desktop ci
 
       - name: Build desktop installer (${{ matrix.script }})
-        run: npm --prefix desktop run ${{ matrix.script }}
+        run: npm --prefix desktop run ${{ matrix.script }} -- --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
       - name: Upload built installer artifacts
         uses: actions/upload-artifact@v4

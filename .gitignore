@@ -11,5 +11,7 @@ client/dist/
 .env.*
 !.env.example
 dist/
-build/
+/build/
+!desktop/build/
+!desktop/build/**
 release/
